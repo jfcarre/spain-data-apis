@@ -103,13 +103,15 @@
       "title": "Minimum budget (EUR, without VAT)",
       "type": "integer",
       "editor": "number",
-      "minimum": 0
+      "minimum": 0,
+      "description": "Skip tenders with a smaller budget. Empty = no minimum."
     },
     "maxBudget": {
       "title": "Maximum budget (EUR, without VAT)",
       "type": "integer",
       "editor": "number",
-      "minimum": 0
+      "minimum": 0,
+      "description": "Skip tenders with a larger budget. Empty = no maximum."
     },
     "sources": {
       "title": "Sources",
