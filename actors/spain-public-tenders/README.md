@@ -24,9 +24,10 @@ Every Spanish public tender in one clean daily feed: the national Public Sector 
 
 ## How to use it
 
-1. **Daily feed:** leave `Days to read` = 1 (yesterday, complete) and add a [schedule](https://docs.apify.com/platform/schedules) every day at 09:00 Madrid time. You receive each day's tenders once, with no gaps and no repeats.
-2. **Filter** by CPV codes, provinces or regions, keywords, contract type, budget and status. By default you get only tenders still open for bids.
-3. **Award monitoring:** choose the statuses Awarded and Resolved to see who won each contract.
+1. **Daily feed:** keep `What to return` = New since my previous run and add a [schedule](https://docs.apify.com/platform/schedules) every day. Each run returns only what the platform published since the previous one, so you receive every tender once, with no gaps and no repeats, even when the platform publishes a few days late. Give each saved search its own `Memory name`.
+2. **One-off pull:** choose Last N days of updates (up to 7).
+3. **Filter** by CPV codes, provinces or regions, keywords, contract type, budget and status. By default you get only tenders still open for bids.
+4. **Award monitoring:** choose the statuses Awarded and Resolved to see who won each contract.
 
 ## Pricing
 

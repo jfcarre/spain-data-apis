@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -16,6 +17,7 @@ USER_AGENT = "spain-public-tenders/1.0 (Apify Actor; open data reuse, Ley 37/200
 MAX_DAYS = 7
 DEFAULT_MAX_PAGES = 40  # 500 entries per page
 POLITE_DELAY_S = 0.3
+STATE_STORE = "spain-public-tenders-state"
 
 FetchBytes = Callable[[str], Awaitable[bytes | None]]
 Emit = Callable[[dict], Awaitable[bool]]
@@ -60,34 +62,64 @@ def _passes_filters(item: dict, inp: dict, now: datetime) -> bool:
     return True
 
 
-async def read_source(source: str, fetch: FetchBytes, since: datetime, until: datetime, max_pages: int, log=print) -> dict[str, tuple]:
-    """{entry id: (updated, latest version)} for every tender updated in [since, until)."""
-    url, pages, latest, errors = placsp.FEEDS[source], 0, {}, [0]
-    while url and pages < max_pages:
+OLD_HOST, NEW_HOST = "contrataciondelestado.es", "contrataciondelsectorpublico.gob.es"
+STALE_AFTER = timedelta(hours=36)
+
+
+def _parse_page(data: bytes, source: str, n: int, log):
+    try:
+        entries, nxt = placsp.parse_feed(data)
+    except Exception as e:  # noqa: BLE001
+        log(f"[{source}] page {n} is not a valid feed ({e}). It starts with: {data[:200]!r}")
+        return None
+    stamps = [u for u in (placsp.entry_updated(e) for e in entries) if u is not None]
+    return entries, nxt, stamps
+
+
+async def _freshest_head(source: str, fetch: FetchBytes, log):
+    """The platform serves the feed on its current and its previous domain; use the more up-to-date copy."""
+    best = None
+    for url in (placsp.FEEDS[source], placsp.FEEDS[source].replace(NEW_HOST, OLD_HOST)):
         data = await fetch(url)
-        if not data:
-            log(f"[{source}] could not read {url}")
-            break
-        try:
-            entries, nxt = placsp.parse_feed(data)
-        except Exception as e:  # noqa: BLE001
-            log(f"[{source}] page {pages + 1} is not a valid feed ({e}). It starts with: {data[:200]!r}")
-            break
-        pages += 1
-        stamps = [u for u in (placsp.entry_updated(e) for e in entries) if u is not None]
+        page = _parse_page(data, source, 1, log) if data else None
+        if not page or not page[2]:
+            continue
+        newest = max(page[2])
+        log(f"[{source}] {url.split('/')[2]}: newest update {newest.astimezone(MADRID):%Y-%m-%d %H:%M} (Madrid)")
+        if best is None or newest > best[0]:
+            best = (newest, page)
+    return best
+
+
+async def read_source(source: str, fetch: FetchBytes, window, max_pages: int, now: datetime, log=print):
+    """({entry id: (updated, latest version)}, newest update in the feed).
+
+    `window(newest)` returns the (since, until) range of update times to keep, given the newest
+    update the platform has published, so a feed that runs days late is still read correctly."""
+    head = await _freshest_head(source, fetch, log)
+    if head is None:
+        log(f"[{source}] the feed could not be read")
+        return {}, None
+    newest, page = head
+    if now - newest > STALE_AFTER:
+        log(f"[{source}] note: the platform has not published updates since "
+            f"{newest.astimezone(MADRID):%Y-%m-%d %H:%M}. Newer tenders will arrive when it catches up.")
+    since, until = window(newest)
+    latest, errors, pages = {}, 0, 1
+    while True:
+        entries, nxt, stamps = page
         if pages <= 3 or pages % 10 == 0:
             span = f"{min(stamps):%Y-%m-%d %H:%M} to {max(stamps):%Y-%m-%d %H:%M}" if stamps else "no dates"
             log(f"[{source}] page {pages}: {len(entries)} entries, updated {span}")
-        newest_on_page = max(stamps) if stamps else None
         for e in entries:
             upd = placsp.entry_updated(e)
-            if upd is None or upd < since or upd >= until:
+            if upd is None or upd <= since or upd > until:
                 continue
             try:
                 item = placsp.parse_entry(e, source)
             except Exception as ex:  # noqa: BLE001
-                errors[0] += 1
-                if errors[0] <= 3:
+                errors += 1
+                if errors <= 3:
                     log(f"[{source}] skipped an entry that could not be read: {ex!r}")
                 continue
             if not item or not item["id"]:
@@ -95,28 +127,46 @@ async def read_source(source: str, fetch: FetchBytes, since: datetime, until: da
             prev = latest.get(item["id"])
             if prev is None or upd > prev[0]:
                 latest[item["id"]] = (upd, item)
-        if newest_on_page is not None and newest_on_page < since:
+        if stamps and max(stamps) <= since:
             break  # this page is entirely older than the window: so is every next one
-        url = nxt
-    log(f"[{source}] {pages} pages read, {len(latest)} tenders updated in the period")
-    if pages >= max_pages and url:
-        log(f"[{source}] stopped at the page limit ({max_pages}); raise 'maxPages' to go further back")
-    return latest
+        if not nxt or pages >= max_pages:
+            if nxt:
+                log(f"[{source}] stopped at the page limit ({max_pages}); raise 'maxPages' to go further back")
+            break
+        data = await fetch(nxt)
+        page = _parse_page(data, source, pages + 1, log) if data else None
+        if page is None:
+            log(f"[{source}] could not read {nxt}")
+            break
+        pages += 1
+    log(f"[{source}] {pages} pages read, {len(latest)} tenders in the period")
+    return latest, newest
 
 
-async def collect(inp: dict, fetch: FetchBytes, emit: Emit, now: datetime, log=print) -> dict:
+async def collect(inp: dict, fetch: FetchBytes, emit: Emit, now: datetime, log=print, state: dict | None = None) -> dict:
+    """Returns stats; stats["state"] holds the new per-source cursors for 'new since my previous run'."""
     days = min(max(1, int(inp.get("lastDays") or 1)), MAX_DAYS)
-    midnight = datetime.combine(now.astimezone(MADRID).date(), datetime.min.time(), tzinfo=MADRID)
-    since = midnight - timedelta(days=days)
-    until = now if inp.get("includeToday") else midnight
-    log(f"Tenders updated from {since:%Y-%m-%d %H:%M} to {until.astimezone(MADRID):%Y-%m-%d %H:%M} (Madrid time)")
+    mode = inp.get("mode") or "new"
+    state = dict(state or {})
     sources = [s for s in inp.get("sources") or list(placsp.FEEDS) if s in placsp.FEEDS]
     max_pages = int(inp.get("maxPages") or DEFAULT_MAX_PAGES)
     max_items = int(inp.get("maxItems") or 0)
     tenders: dict[str, tuple] = {}
     for src in sources:
-        tenders.update(await read_source(src, fetch, since, until, max_pages, log))
-    stats = {"tenders": len(tenders), "emitted": 0}
+        cursor = datetime.fromisoformat(state[src]) if mode == "new" and state.get(src) else None
+
+        def window(newest, cursor=cursor):
+            if cursor is not None:
+                log(f"[{src}] new since the previous run: updates after {cursor.astimezone(MADRID):%Y-%m-%d %H:%M}")
+                return cursor, newest
+            log(f"[{src}] reading the last {days} day(s) of updates up to {newest.astimezone(MADRID):%Y-%m-%d %H:%M}")
+            return newest - timedelta(days=days), newest
+
+        found, newest = await read_source(src, fetch, window, max_pages, now, log)
+        tenders.update(found)
+        if newest is not None and (cursor is None or newest > cursor):
+            state[src] = newest.isoformat()
+    stats = {"tenders": len(tenders), "emitted": 0, "state": state}
     by_status: dict[str, int] = {}
     for _, item in tenders.values():
         by_status[item["status"] or "?"] = by_status.get(item["status"] or "?", 0) + 1
@@ -168,7 +218,12 @@ async def main() -> None:
                 return True
 
             await Actor.set_status_message("Reading the public procurement platform…")
-            stats = await collect(inp, fetch, emit, datetime.now(timezone.utc), Actor.log.info)
+            store = await Actor.open_key_value_store(name=STATE_STORE)
+            key = "cursor-" + (re.sub(r"[^A-Za-z0-9_-]", "-", str(inp.get("stateKey") or "default"))[:60] or "default")
+            state = await store.get_value(key) or {}
+            stats = await collect(inp, fetch, emit, datetime.now(timezone.utc), Actor.log.info, state)
+            if (inp.get("mode") or "new") == "new":
+                await store.set_value(key, stats["state"])
             msg = f"Done: {stats['emitted']} tenders match your filters ({stats['tenders']} updated in the period)."
             Actor.log.info(msg)
             await Actor.set_status_message(msg, is_terminal=True)

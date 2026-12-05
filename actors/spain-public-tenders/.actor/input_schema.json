@@ -3,21 +3,37 @@
   "type": "object",
   "schemaVersion": 1,
   "properties": {
+    "mode": {
+      "title": "What to return",
+      "type": "string",
+      "description": "'New since my previous run' remembers where each run stopped, so a daily schedule receives every tender once, with no gaps and no repeats, even when the platform publishes late. 'Last N days' returns the last days of updates every time.",
+      "editor": "select",
+      "enum": [
+        "new",
+        "days"
+      ],
+      "enumTitles": [
+        "New since my previous run (for schedules)",
+        "Last N days of updates"
+      ],
+      "default": "new"
+    },
     "lastDays": {
-      "title": "Days to read",
+      "title": "Days of updates",
       "type": "integer",
-      "description": "Complete days before today (Madrid time). 1 = yesterday. Schedule it every day with 1 to get each day's tenders once, with no gaps and no repeats.",
+      "description": "For 'Last N days', and for the very first run of 'New since my previous run'. Counted back from the newest update the platform has published, so a late feed still returns data.",
       "editor": "number",
       "minimum": 1,
       "maximum": 7,
       "default": 1,
       "prefill": 1
     },
-    "includeToday": {
-      "title": "Include today so far",
-      "type": "boolean",
-      "description": "Also read today's updates published so far. Leave off for daily schedules, or you will receive today's tenders again tomorrow.",
-      "default": false
+    "stateKey": {
+      "title": "Memory name",
+      "type": "string",
+      "description": "Used by 'New since my previous run'. Give each saved search or schedule its own name so they do not share their memory.",
+      "editor": "textfield",
+      "default": "default"
     },
     "statuses": {
       "title": "Tender status",
