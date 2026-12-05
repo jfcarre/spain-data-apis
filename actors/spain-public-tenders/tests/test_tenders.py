@@ -70,6 +70,19 @@ def test_natural_person_winner_hidden():
     dumped = json.dumps(r, ensure_ascii=False)
     assert "JUAN PEREZ" not in dumped and "12345678Z" not in dumped
     assert parse_one(entry("menor"))["winners"] == ["Diasan S.A."]
+
+
+def test_authority_ids_and_text_cleanup():
+    xml = (re.sub(r">\s+<", "><", entry("agregacion")).replace("P3103800C", "A01004623")
+           .replace("<cbc:Name>Habilitación de aparcamiento", "<cbc:Name>Habilitación&amp;nbsp;de aparcamiento", 1))
+    xml = xml.replace("<cac:PartyName><cbc:Name>Ayuntamiento de Artajona</cbc:Name></cac:PartyName><cac-place-ext:ParentLocatedParty/>",
+                      "<cac:PartyName><cbc:Name>Ayuntamiento de Artajona</cbc:Name></cac:PartyName><cac-place-ext:ParentLocatedParty><cac:PartyName><cbc:Name>Ayuntamiento de Artajona</cbc:Name></cac:PartyName></cac-place-ext:ParentLocatedParty>")
+    assert xml.count("Ayuntamiento de Artajona</cbc:Name>") == 4 and "&amp;nbsp;" in xml  # the edits above applied
+    r = parse_one(xml)
+    assert r["contractingAuthorityNif"] is None and r["contractingAuthorityCode"] == "A01004623"
+    assert r["authorityHierarchy"] == ["Ayuntamiento de Artajona"]
+    assert r["title"].startswith("Habilitación de aparcamiento")
+    assert parse_one(entry("agregacion"))["contractingAuthorityNif"] == "P3103800C"
     assert placsp.is_company("U12345678", "UTE LIMPIEZAS NORTE") and not placsp.is_company(None, "María Gómez")
 
 

@@ -8,6 +8,7 @@ contracting authority's contact person, phone and e-mail are not output at all.
 """
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 import xml.etree.ElementTree as ET
@@ -96,7 +97,7 @@ def _text(el, path: str) -> str | None:
     node = _find(el, path)
     if node is None or node.text is None:
         return None
-    value = re.sub(r"\s+", " ", node.text).strip()
+    value = re.sub(r"\s+", " ", html.unescape(node.text).replace("\xa0", " ")).strip()
     return value or None
 
 
@@ -148,22 +149,27 @@ def entry_updated(entry: ET.Element) -> datetime | None:
 def _authority(status: ET.Element) -> dict:
     located = _find(status, "cacx:LocatedContractingParty")
     party = _find(located, "cac:Party")
-    nif = None
+    nif = code = None
     for pid in party.findall(_q("cac:PartyIdentification/cbc:ID")) if party is not None else []:
-        value = (pid.text or "").strip()
-        if pid.get("schemeName") == "NIF" or COMPANY_ID_RE.match(value.upper()):
-            nif = value.upper()
-            break
+        value = (pid.text or "").strip().upper()
+        if not value:
+            continue
+        # Platform IDs are often DIR3 codes ("A01004623"), which look like a company CIF but end in a digit.
+        if pid.get("schemeName") == "NIF" or (COMPANY_ID_RE.match(value) and (value[0] in "PQS" or value[-1].isalpha())):
+            nif = nif or value
+        else:
+            code = code or value
     parents = []
     node = _find(located, "cacx:ParentLocatedParty")
     while node is not None:
         name = _text(node, "cac:PartyName/cbc:Name")
-        if name:
+        if name and name not in parents:
             parents.append(name)
         node = _find(node, "cacx:ParentLocatedParty")
     return {
         "contractingAuthority": _text(party, "cac:PartyName/cbc:Name"),
         "contractingAuthorityNif": nif,
+        "contractingAuthorityCode": code,
         "authorityHierarchy": parents or None,
         "authorityCity": _text(party, "cac:PostalAddress/cbc:CityName"),
         "authorityPostalCode": _text(party, "cac:PostalAddress/cbc:PostalZone"),

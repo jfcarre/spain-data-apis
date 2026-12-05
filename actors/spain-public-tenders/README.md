@@ -15,7 +15,7 @@ Every Spanish public tender in one clean daily feed: the national Public Sector 
 | `title`, `tenderId`, `url` | Habilitación de aparcamiento inteligente…, 3090_OBRAS/2025/10, official page |
 | `status`, `statusLabel` | `PUB` Open for bids, `EV`, `ADJ` Awarded, `RES`, `ANUL`… |
 | `contractType`, `procedure` | Works, Open |
-| `contractingAuthority`, `contractingAuthorityNif`, `authorityHierarchy`, `authorityCity` | Ayuntamiento de…, P3103800C |
+| `contractingAuthority`, `contractingAuthorityNif`, `contractingAuthorityCode` (DIR3 or platform code), `authorityHierarchy`, `authorityCity` | Ayuntamiento de…, P3103800C |
 | `budgetWithoutTaxEur`, `budgetWithTaxEur`, `estimatedValueEur` | 226848.42 |
 | `cpvCodes` | ["45110000", "45233252"] |
 | `nutsCode`, `region`, `province`, `placeOfPerformance` | ES220, Comunidad Foral de Navarra, Navarra |
