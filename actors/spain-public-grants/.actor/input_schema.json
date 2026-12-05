@@ -35,6 +35,13 @@
       "editor": "textfield",
       "default": "default"
     },
+    "excludeDirectGrants": {
+      "title": "Only calls anyone eligible can apply to",
+      "type": "boolean",
+      "description": "Skip direct grants (concesión directa), which are earmarked for a named organisation. Most calls registered each day are of this kind.",
+      "default": false,
+      "prefill": true
+    },
     "onlyOpen": {
       "title": "Only calls open for applications",
       "type": "boolean",

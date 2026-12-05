@@ -37,6 +37,8 @@ def _pre_filter(row: dict, inp: dict) -> bool:
 
 
 def _passes_filters(item: dict, inp: dict) -> bool:
+    if inp.get("excludeDirectGrants") and bdns.plain(item["callType"]).startswith("concesion directa"):
+        return False  # earmarked for a named beneficiary: nobody else can apply
     if inp.get("onlyOpen") and not item["applicationsOpen"]:
         return False
     cats = set(inp.get("beneficiaryCategories") or [])

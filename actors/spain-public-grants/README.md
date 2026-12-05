@@ -25,7 +25,7 @@ Every new call for public grants in Spain in one daily feed, from the National G
 
 1. **Daily feed:** keep `What to return` = New since my previous run and add a [schedule](https://docs.apify.com/platform/schedules) every day. Each run returns only the calls registered since the previous one. Give each saved search its own `Memory name`.
 2. **One-off search:** choose Last N days (up to 31).
-3. **Filter** by who can apply, administration, region, sector (CNAE letter), keywords, budget, open calls only or NextGenerationEU funds.
+3. **Filter** by calls anyone eligible can apply to (most calls each day are direct grants earmarked for a named organisation), who can apply, administration, region, sector (CNAE letter), keywords, budget, open calls only or NextGenerationEU funds.
 
 ## Pricing
 

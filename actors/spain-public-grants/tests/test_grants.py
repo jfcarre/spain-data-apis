@@ -149,6 +149,7 @@ def test_filters():
     out, calls, *_ = run({**base, "administrations": ["local"]})
     assert [o["bdnsCode"] for o in out] == ["947000"] and len(calls) == 2  # one search + one detail only
     assert [o["bdnsCode"] for o in run({**base, "nextGenerationEUOnly": True})[0]] == ["947120"]
+    assert [o["bdnsCode"] for o in run({**base, "excludeDirectGrants": True})[0]] == ["947120"]  # the others are concesión directa
 
 
 if __name__ == "__main__":
