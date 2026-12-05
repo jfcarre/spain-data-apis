@@ -62,23 +62,34 @@ def _passes_filters(item: dict, inp: dict, now: datetime) -> bool:
 
 async def read_source(source: str, fetch: FetchBytes, since: datetime, until: datetime, max_pages: int, log=print) -> dict[str, tuple]:
     """{entry id: (updated, latest version)} for every tender updated in [since, until)."""
-    url, pages, latest = placsp.FEEDS[source], 0, {}
+    url, pages, latest, errors = placsp.FEEDS[source], 0, {}, [0]
     while url and pages < max_pages:
         data = await fetch(url)
         if not data:
             log(f"[{source}] could not read {url}")
             break
-        entries, nxt = placsp.parse_feed(data)
+        try:
+            entries, nxt = placsp.parse_feed(data)
+        except Exception as e:  # noqa: BLE001
+            log(f"[{source}] page {pages + 1} is not a valid feed ({e}). It starts with: {data[:200]!r}")
+            break
         pages += 1
-        newest_on_page = None
+        stamps = [u for u in (placsp.entry_updated(e) for e in entries) if u is not None]
+        if pages <= 3 or pages % 10 == 0:
+            span = f"{min(stamps):%Y-%m-%d %H:%M} to {max(stamps):%Y-%m-%d %H:%M}" if stamps else "no dates"
+            log(f"[{source}] page {pages}: {len(entries)} entries, updated {span}")
+        newest_on_page = max(stamps) if stamps else None
         for e in entries:
             upd = placsp.entry_updated(e)
-            if upd is None:
+            if upd is None or upd < since or upd >= until:
                 continue
-            newest_on_page = max(newest_on_page, upd) if newest_on_page else upd
-            if upd < since or upd >= until:
+            try:
+                item = placsp.parse_entry(e, source)
+            except Exception as ex:  # noqa: BLE001
+                errors[0] += 1
+                if errors[0] <= 3:
+                    log(f"[{source}] skipped an entry that could not be read: {ex!r}")
                 continue
-            item = placsp.parse_entry(e, source)
             if not item or not item["id"]:
                 continue
             prev = latest.get(item["id"])
@@ -106,6 +117,10 @@ async def collect(inp: dict, fetch: FetchBytes, emit: Emit, now: datetime, log=p
     for src in sources:
         tenders.update(await read_source(src, fetch, since, until, max_pages, log))
     stats = {"tenders": len(tenders), "emitted": 0}
+    by_status: dict[str, int] = {}
+    for _, item in tenders.values():
+        by_status[item["status"] or "?"] = by_status.get(item["status"] or "?", 0) + 1
+    log(f"Tenders in the period by status: {by_status}")
     for _, item in sorted(tenders.values(), key=lambda x: x[0], reverse=True):
         if not _passes_filters(item, inp, now):
             continue
@@ -120,14 +135,17 @@ async def collect(inp: dict, fetch: FetchBytes, emit: Emit, now: datetime, log=p
 async def main() -> None:
     async with Actor:
         inp = await Actor.get_input() or {}
-        async with httpx.AsyncClient(timeout=90, follow_redirects=True, headers={"User-Agent": USER_AGENT}) as client:
+        async with httpx.AsyncClient(timeout=90, follow_redirects=True, headers={"User-Agent": USER_AGENT, "Accept": "application/atom+xml,application/xml;q=0.9,*/*;q=0.8"}) as client:
 
             async def fetch(url: str) -> bytes | None:
                 for attempt in range(4):
                     try:
                         r = await client.get(url)
                         await asyncio.sleep(POLITE_DELAY_S)
-                        if r.status_code == 404:
+                        if r.status_code != 200:
+                            Actor.log.warning(f"{url}: HTTP {r.status_code}, {r.headers.get('content-type', '')}, "
+                                              f"starts with {r.content[:150]!r}")
+                        if r.status_code in (403, 404):
                             return None
                         if r.status_code >= 500 or r.status_code == 429:
                             raise httpx.HTTPStatusError("retryable", request=r.request, response=r)
