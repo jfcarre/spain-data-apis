@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "BORME company events",
+  "description": "Corporate events of Spanish companies published in the BORME, one item per event.",
+  "properties": {
+    "events": {
+      "type": "string",
+      "title": "Company events",
+      "description": "Table of events: type, company, province, capital change, new municipality or name, details and BORME link.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "allFields": {
+      "type": "string",
+      "title": "All fields (JSON)",
+      "description": "Every field of every event, including new address, registry sheet and BORME document id.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

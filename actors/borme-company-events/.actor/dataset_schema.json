@@ -1,0 +1,73 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Company events",
+      "transformation": {
+        "fields": [
+          "eventLabel",
+          "companyName",
+          "legalForm",
+          "province",
+          "capitalChangeEur",
+          "resultingCapitalEur",
+          "newMunicipality",
+          "newName",
+          "details",
+          "bormePublicationDate",
+          "bormePdfUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "eventLabel": {
+            "label": "Event",
+            "format": "text"
+          },
+          "companyName": {
+            "label": "Company",
+            "format": "text"
+          },
+          "legalForm": {
+            "label": "Form",
+            "format": "text"
+          },
+          "province": {
+            "label": "Province",
+            "format": "text"
+          },
+          "capitalChangeEur": {
+            "label": "Capital change (EUR)",
+            "format": "number"
+          },
+          "resultingCapitalEur": {
+            "label": "Resulting capital (EUR)",
+            "format": "number"
+          },
+          "newMunicipality": {
+            "label": "New municipality",
+            "format": "text"
+          },
+          "newName": {
+            "label": "New name",
+            "format": "text"
+          },
+          "details": {
+            "label": "Details",
+            "format": "text"
+          },
+          "bormePublicationDate": {
+            "label": "BORME date",
+            "format": "date"
+          },
+          "bormePdfUrl": {
+            "label": "Source",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}
