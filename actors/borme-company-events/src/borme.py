@@ -219,6 +219,7 @@ def municipality_from(address: str) -> str:
 def legal_form(name: str) -> str:
     plain = re.sub(r"[.,]", "", strip_accents(name).upper())
     plain = re.sub(r"\s+", " ", plain).strip()
+    plain = re.sub(r"\s+EN (?:LIQUIDACION|CONCURSO|DISOLUCION)$", "", plain)
     for long, short in LEGAL_FORMS:
         if plain.endswith(" " + long) or plain == long:
             return short

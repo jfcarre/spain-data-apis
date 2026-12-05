@@ -9,14 +9,16 @@
           "companyName",
           "cif",
           "eventType",
+          "resolution",
           "insolvencyType",
-          "courtCity",
-          "court",
-          "procedureNumber",
+          "noAssets",
+          "liabilitiesEur",
           "resolutionDate",
-          "debtorPowers",
-          "boePublicationDate",
-          "boeUrl"
+          "courtCity",
+          "procedureNumber",
+          "province",
+          "bormePublicationDate",
+          "bormePdfUrl"
         ]
       },
       "display": {
@@ -34,35 +36,43 @@
             "label": "Event",
             "format": "text"
           },
+          "resolution": {
+            "label": "Court order",
+            "format": "text"
+          },
           "insolvencyType": {
             "label": "Type",
             "format": "text"
           },
+          "noAssets": {
+            "label": "No assets",
+            "format": "boolean"
+          },
+          "liabilitiesEur": {
+            "label": "Liabilities (EUR)",
+            "format": "number"
+          },
+          "resolutionDate": {
+            "label": "Order date",
+            "format": "date"
+          },
           "courtCity": {
             "label": "Court city",
-            "format": "text"
-          },
-          "court": {
-            "label": "Court",
             "format": "text"
           },
           "procedureNumber": {
             "label": "Procedure",
             "format": "text"
           },
-          "resolutionDate": {
-            "label": "Resolution date",
-            "format": "date"
-          },
-          "debtorPowers": {
-            "label": "Debtor powers",
+          "province": {
+            "label": "Province",
             "format": "text"
           },
-          "boePublicationDate": {
-            "label": "BOE date",
+          "bormePublicationDate": {
+            "label": "BORME date",
             "format": "date"
           },
-          "boeUrl": {
+          "bormePdfUrl": {
             "label": "Source",
             "format": "link"
           }

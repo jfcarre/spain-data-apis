@@ -6,7 +6,7 @@
     "lastBulletins": {
       "title": "Last N bulletins",
       "type": "integer",
-      "description": "Used when no dates are given. 1 = the latest published BOE. Schedule Monday to Saturday with 1 to receive each day's edicts.",
+      "description": "Used when no dates are given. 1 = the latest published BORME. Schedule Monday to Friday with 1 to receive each day's resolutions.",
       "editor": "number",
       "minimum": 1,
       "maximum": 60,
@@ -16,14 +16,14 @@
     "dateFrom": {
       "title": "From date (optional)",
       "type": "string",
-      "description": "BOE publication date, YYYY-MM-DD. Overrides 'Last N bulletins'. Maximum range: 366 days.",
+      "description": "Publication date in the BORME, YYYY-MM-DD. Overrides 'Last N bulletins'. Maximum range: 366 days.",
       "editor": "datepicker",
       "dateType": "absolute"
     },
     "dateTo": {
       "title": "To date (optional)",
       "type": "string",
-      "description": "BOE publication date, YYYY-MM-DD. Defaults to today.",
+      "description": "Publication date in the BORME, YYYY-MM-DD. Defaults to today.",
       "editor": "datepicker",
       "dateType": "absolute"
     },
@@ -36,28 +36,61 @@
         "type": "string",
         "enum": [
           "declaration",
+          "filing",
           "liquidation_opened",
           "conclusion",
           "creditors_agreement",
+          "agreement_fulfilled",
+          "administrator_appointed",
+          "administrator_removed",
+          "debtor_powers",
+          "debtor_powers_restored",
+          "classification",
+          "reopened",
+          "registry_closure",
           "restructuring_plan",
-          "pre_insolvency_negotiations",
+          "microenterprise_procedure",
           "other"
         ],
         "enumTitles": [
           "Insolvency declared",
-          "Liquidation phase opened",
+          "Insolvency filing",
+          "Liquidation opened",
           "Proceedings concluded",
-          "Creditors' agreement",
+          "Creditors' agreement approved",
+          "Agreement fulfilled",
+          "Administrator appointed",
+          "Administrator removed",
+          "Debtor powers intervened or suspended",
+          "Debtor powers restored",
+          "Classification (culpable or fortuitous)",
+          "Proceedings reopened",
+          "Registry sheet closed",
           "Restructuring plan",
-          "Pre-insolvency negotiations",
-          "Other insolvency edict"
+          "Micro-enterprise procedure",
+          "Other"
         ]
       }
+    },
+    "maxResolutionAgeDays": {
+      "title": "Maximum age of the court order (days)",
+      "type": "integer",
+      "description": "The BORME sometimes registers old court orders. Skip orders older than this many days before publication, e.g. 180. 0 = keep all.",
+      "editor": "number",
+      "minimum": 0,
+      "default": 0,
+      "prefill": 180
+    },
+    "provinces": {
+      "title": "Provinces",
+      "type": "array",
+      "description": "Provinces of the Mercantile Registry, e.g. Madrid, Barcelona, Valencia. Leave empty for all of Spain.",
+      "editor": "stringList"
     },
     "courtCities": {
       "title": "Court cities",
       "type": "array",
-      "description": "Keep only edicts from courts in these cities, e.g. Madrid, Barcelona, Valencia. Leave empty for all of Spain.",
+      "description": "Keep only orders from courts in these cities.",
       "editor": "stringList"
     },
     "keywords": {
@@ -67,9 +100,9 @@
       "editor": "stringList"
     },
     "maxItems": {
-      "title": "Maximum companies",
+      "title": "Maximum results",
       "type": "integer",
-      "description": "Stop after this many companies. 0 = no limit.",
+      "description": "Stop after this many results. 0 = no limit.",
       "editor": "number",
       "minimum": 0,
       "default": 0,

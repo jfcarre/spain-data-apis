@@ -2,8 +2,8 @@
   "actorSpecification": 1,
   "name": "spain-insolvencies",
   "title": "Spain Insolvencies (Concursos de acreedores)",
-  "description": "Spanish companies entering insolvency, every day from the BOE: company name, tax ID (CIF), court, procedure number, type of proceedings and phase. Filter by court city, event type or keyword. Companies only, no personal data.",
-  "version": "1.0",
+  "description": "Spanish companies in insolvency proceedings, every day from the BORME: declarations, liquidations, conclusions and more, with court, procedure number, date, CIF and liabilities when published. Companies only, no personal data.",
+  "version": "1.1",
   "buildTag": "latest",
   "input": "./input_schema.json",
   "storages": {

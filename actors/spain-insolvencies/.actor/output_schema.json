@@ -1,12 +1,12 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Spain insolvencies",
-  "description": "Companies named in insolvency edicts of the BOE, one item per company and edict.",
+  "description": "Companies in insolvency proceedings registered in the BORME, one item per court order.",
   "properties": {
     "insolvencies": {
       "type": "string",
       "title": "Insolvencies",
-      "description": "Table of companies: name, CIF, event, type, court, procedure, dates and BOE link.",
+      "description": "Table: company, CIF, event, court order, type, liabilities, dates, court and BORME link.",
       "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
     },
     "allFields": {
