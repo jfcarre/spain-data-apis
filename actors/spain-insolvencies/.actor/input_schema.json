@@ -1,0 +1,79 @@
+{
+  "title": "Spain insolvencies",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "lastBulletins": {
+      "title": "Last N bulletins",
+      "type": "integer",
+      "description": "Used when no dates are given. 1 = the latest published BOE. Schedule Monday to Saturday with 1 to receive each day's edicts.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 60,
+      "default": 1,
+      "prefill": 1
+    },
+    "dateFrom": {
+      "title": "From date (optional)",
+      "type": "string",
+      "description": "BOE publication date, YYYY-MM-DD. Overrides 'Last N bulletins'. Maximum range: 366 days.",
+      "editor": "datepicker",
+      "dateType": "absolute"
+    },
+    "dateTo": {
+      "title": "To date (optional)",
+      "type": "string",
+      "description": "BOE publication date, YYYY-MM-DD. Defaults to today.",
+      "editor": "datepicker",
+      "dateType": "absolute"
+    },
+    "eventTypes": {
+      "title": "Event types",
+      "type": "array",
+      "description": "Leave empty for every type.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "declaration",
+          "liquidation_opened",
+          "conclusion",
+          "creditors_agreement",
+          "restructuring_plan",
+          "pre_insolvency_negotiations",
+          "other"
+        ],
+        "enumTitles": [
+          "Insolvency declared",
+          "Liquidation phase opened",
+          "Proceedings concluded",
+          "Creditors' agreement",
+          "Restructuring plan",
+          "Pre-insolvency negotiations",
+          "Other insolvency edict"
+        ]
+      }
+    },
+    "courtCities": {
+      "title": "Court cities",
+      "type": "array",
+      "description": "Keep only edicts from courts in these cities, e.g. Madrid, Barcelona, Valencia. Leave empty for all of Spain.",
+      "editor": "stringList"
+    },
+    "keywords": {
+      "title": "Keywords in company name",
+      "type": "array",
+      "description": "Keep only companies whose name contains any of these words.",
+      "editor": "stringList"
+    },
+    "maxItems": {
+      "title": "Maximum companies",
+      "type": "integer",
+      "description": "Stop after this many companies. 0 = no limit.",
+      "editor": "number",
+      "minimum": 0,
+      "default": 0,
+      "prefill": 100
+    }
+  }
+}

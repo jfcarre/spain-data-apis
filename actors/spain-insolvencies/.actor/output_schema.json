@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Spain insolvencies",
+  "description": "Companies named in insolvency edicts of the BOE, one item per company and edict.",
+  "properties": {
+    "insolvencies": {
+      "type": "string",
+      "title": "Insolvencies",
+      "description": "Table of companies: name, CIF, event, type, court, procedure, dates and BOE link.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "allFields": {
+      "type": "string",
+      "title": "All fields (JSON)",
+      "description": "Every field of every item.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

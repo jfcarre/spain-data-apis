@@ -1,0 +1,73 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Insolvencies",
+      "transformation": {
+        "fields": [
+          "companyName",
+          "cif",
+          "eventType",
+          "insolvencyType",
+          "courtCity",
+          "court",
+          "procedureNumber",
+          "resolutionDate",
+          "debtorPowers",
+          "boePublicationDate",
+          "boeUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "companyName": {
+            "label": "Company",
+            "format": "text"
+          },
+          "cif": {
+            "label": "CIF",
+            "format": "text"
+          },
+          "eventType": {
+            "label": "Event",
+            "format": "text"
+          },
+          "insolvencyType": {
+            "label": "Type",
+            "format": "text"
+          },
+          "courtCity": {
+            "label": "Court city",
+            "format": "text"
+          },
+          "court": {
+            "label": "Court",
+            "format": "text"
+          },
+          "procedureNumber": {
+            "label": "Procedure",
+            "format": "text"
+          },
+          "resolutionDate": {
+            "label": "Resolution date",
+            "format": "date"
+          },
+          "debtorPowers": {
+            "label": "Debtor powers",
+            "format": "text"
+          },
+          "boePublicationDate": {
+            "label": "BOE date",
+            "format": "date"
+          },
+          "boeUrl": {
+            "label": "Source",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}

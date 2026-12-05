@@ -9,5 +9,6 @@ git@github.com:jfcarre/spain-data-apis.git#main:actors/<folder>
 | Folder | Actor |
 |---|---|
 | `actors/borme-company-events` | BORME Company Events Spain (actos societarios) |
+| `actors/spain-insolvencies` | Spain Insolvencies (concursos de acreedores) |
 
 The BORME New Companies Actor lives in its own repository, `borme-new-companies-spain`.
