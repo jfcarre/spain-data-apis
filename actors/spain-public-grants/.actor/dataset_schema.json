@@ -8,7 +8,7 @@
         "fields": [
           "title",
           "grantingBody",
-          "region",
+          "grantingAdministration",
           "budgetEur",
           "applicationsOpen",
           "applicationEnd",
@@ -30,8 +30,8 @@
             "label": "Granting body",
             "format": "text"
           },
-          "region": {
-            "label": "Region / ministry",
+          "grantingAdministration": {
+            "label": "Administration",
             "format": "text"
           },
           "budgetEur": {

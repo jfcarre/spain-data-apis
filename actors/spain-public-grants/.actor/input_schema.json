@@ -99,7 +99,7 @@
     "locations": {
       "title": "Regions or provinces",
       "type": "array",
-      "description": "e.g. Andalucía, Madrid, Valencia. Matches the call's regions, its granting region and body.",
+      "description": "e.g. Andalucía, Madrid, Valencia. Matches the call's regions and the granting administration and body.",
       "editor": "stringList"
     },
     "includeNationwide": {
@@ -115,9 +115,9 @@
       "editor": "stringList"
     },
     "sectorCodes": {
-      "title": "Sectors (CNAE letters)",
+      "title": "Sectors (CNAE-2025)",
       "type": "array",
-      "description": "e.g. J (information and communications), C (manufacturing), G (trade), A (agriculture). Calls with no sector are left out when this is set.",
+      "description": "CNAE-2025 sections, as the BDNS codes new calls: K (programming, IT and telecoms), J (publishing and media), C (manufacturing), G (trade), I (hospitality), F (construction), A (agriculture). Division numbers also work, e.g. 62 or 47. Calls with no sector are left out when this is set.",
       "editor": "stringList"
     },
     "minBudget": {

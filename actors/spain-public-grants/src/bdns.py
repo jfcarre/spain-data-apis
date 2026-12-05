@@ -30,6 +30,50 @@ BENEFICIARY_RULES = [
 BENEFICIARY_CATEGORIES = [c for c, _ in BENEFICIARY_RULES] + ["other"]
 
 
+# CNAE-2025 / NACE Rev. 2.1 sections by division, as the BDNS codes new calls (J publishing, K programming and IT...).
+_SECTIONS = [("A", 1, 3), ("B", 5, 9), ("C", 10, 33), ("D", 35, 35), ("E", 36, 39), ("F", 41, 43), ("G", 45, 47),
+             ("H", 49, 53), ("I", 55, 56), ("J", 58, 60), ("K", 61, 63), ("L", 64, 66), ("M", 68, 68), ("N", 69, 75),
+             ("O", 77, 82), ("P", 84, 84), ("Q", 85, 85), ("R", 86, 88), ("S", 90, 93), ("T", 94, 96), ("U", 97, 98),
+             ("V", 99, 99)]
+_MOJIBAKE = {"Â«": "«", "Â»": "»", "Â·": "·", "Â\xa0": " ", "Â ": " "}
+
+
+def section_of(code: str | None) -> str | None:
+    """'K' -> 'K'; '62' or '62.01' -> 'K'."""
+    c = (code or "").strip().upper()
+    if re.fullmatch(r"[A-V]", c):
+        return c
+    m = re.match(r"(\d{1,2})", c)
+    if m:
+        div = int(m.group(1))
+        return next((letter for letter, lo, hi in _SECTIONS if lo <= div <= hi), None)
+    return None
+
+
+def clean(text):
+    if not isinstance(text, str):
+        return text
+    for bad, good in _MOJIBAKE.items():
+        text = text.replace(bad, good)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text or None
+
+
+def url(value) -> str | None:
+    """Published links are free text: fix the common slips, drop what is not a link."""
+    v = (value or "").strip() if isinstance(value, str) else ""
+    if not v:
+        return None
+    if re.match(r"^https?://", v, re.I):
+        return v
+    m = re.match(r"^(https?):/*(.+)$", v, re.I)
+    if m:
+        return f"{m.group(1).lower()}://{m.group(2)}"
+    if re.match(r"^www\.", v, re.I) or re.fullmatch(r"[\w-]+(\.[\w-]+)+(/\S*)?", v):
+        return "https://" + v
+    return None
+
+
 def plain(text: str | None) -> str:
     t = unicodedata.normalize("NFD", text or "")
     return re.sub(r"\s+", " ", "".join(c for c in t if unicodedata.category(c) != "Mn")).strip().lower()
@@ -52,8 +96,7 @@ def administration(level1: str | None) -> str:
 def _descs(items) -> list[str]:
     out = []
     for it in items or []:
-        d = (it.get("descripcion") if isinstance(it, dict) else it) or ""
-        d = re.sub(r"\s+", " ", str(d)).strip()
+        d = clean(str((it.get("descripcion") if isinstance(it, dict) else it) or "")) or ""
         if d and d not in out:
             out.append(d)
     return out
@@ -75,9 +118,10 @@ def _documents(docs) -> list[dict] | None:
     for d in docs or []:
         if not isinstance(d, dict):
             continue
-        name = next((d[k] for k in ("descripcion", "nombreFic", "nombre", "titulo") if d.get(k)), None)
+        name = clean(next((d[k] for k in ("descripcion", "nombreFic", "nombre", "titulo") if d.get(k)), None))
         when = next((d[k] for k in ("datPublicacion", "fechaPublicacion", "datMod", "fecha") if d.get(k)), None)
-        out.append({"name": name, "published": when, "url": DOC_URL.format(d["id"]) if d.get("id") is not None else None})
+        out.append({"name": name, "fileName": clean(d.get("nombreFic")), "published": when,
+                    "url": DOC_URL.format(d["id"]) if d.get("id") is not None else None})
     return out or None
 
 
@@ -97,41 +141,48 @@ def parse_detail(d: dict) -> dict:
     types = _descs(d.get("tiposBeneficiarios"))
     code = str(d.get("codigoBDNS") or "")
     reg = d.get("reglamento")
+    codes = [s.get("codigo") for s in sectors if s.get("codigo")]
+    sections = []
+    for c in codes:
+        sec = section_of(c)
+        if sec and sec not in sections:
+            sections.append(sec)
     return {
         "bdnsCode": code,
-        "title": d.get("descripcion"),
-        "titleCoOfficial": d.get("descripcionLeng"),
+        "title": clean(d.get("descripcion")),
+        "titleCoOfficial": clean(d.get("descripcionLeng")),
         "administration": administration(organo.get("nivel1")),
         "administrationLevel": organo.get("nivel1"),
-        "region": organo.get("nivel2"),
-        "grantingBody": organo.get("nivel3"),
+        "grantingAdministration": clean(organo.get("nivel2")),
+        "grantingBody": clean(organo.get("nivel3")) or clean(organo.get("nivel2")),
         "registeredOn": d.get("fechaRecepcion"),
-        "callType": d.get("tipoConvocatoria"),
+        "callType": clean(d.get("tipoConvocatoria")),
         "instruments": _descs(d.get("instrumentos")) or None,
         "budgetEur": d.get("presupuestoTotal"),
-        "purpose": d.get("descripcionFinalidad"),
-        "regulatoryBases": d.get("descripcionBasesReguladoras"),
-        "regulatoryBasesUrl": d.get("urlBasesReguladoras"),
+        "purpose": clean(d.get("descripcionFinalidad")),
+        "regulatoryBases": clean(d.get("descripcionBasesReguladoras")),
+        "regulatoryBasesUrl": url(d.get("urlBasesReguladoras")),
         "applicationsOpen": d.get("abierto"),
         "applicationStart": d.get("fechaInicioSolicitud"),
         "applicationEnd": d.get("fechaFinSolicitud"),
-        "applicationStartText": d.get("textInicio"),
-        "applicationEndText": d.get("textFin"),
+        "applicationStartText": clean(d.get("textInicio")),
+        "applicationEndText": clean(d.get("textFin")),
         "beneficiaryTypes": types or None,
         "beneficiaryCategories": beneficiary_categories(types) or None,
-        "sectorCodes": [s.get("codigo") for s in sectors if s.get("codigo")] or None,
-        "sectors": [s.get("descripcion") for s in sectors if s.get("descripcion")] or None,
+        "sectorCodes": codes or None,
+        "sectorSections": sections or None,
+        "sectors": [clean(s.get("descripcion")) for s in sectors if s.get("descripcion")] or None,
         "regions": _descs(d.get("regiones")) or None,
         "nextGenerationEU": d.get("mrr"),
         "stateAid": d.get("ayudaEstado"),
-        "stateAidUrl": d.get("urlAyudaEstado"),
+        "stateAidUrl": url(d.get("urlAyudaEstado")),
         "euFunds": _descs(d.get("fondos")) or None,
         "objectives": _descs(d.get("objetivos")) or None,
-        "regulation": (reg.get("descripcion") if isinstance(reg, dict) else reg) or None,
+        "regulation": clean(reg.get("descripcion") if isinstance(reg, dict) else reg),
         "publishedInOfficialJournal": d.get("sePublicaDiarioOficial"),
         "officialJournalUrls": _links(d.get("anuncios")),
         "documents": _documents(d.get("documentos")),
-        "electronicOffice": d.get("sedeElectronica"),
+        "electronicOffice": url(d.get("sedeElectronica")),
         "url": PAGE_URL.format(code) if code else None,
         "pdfUrl": PDF_URL.format(d["id"]) if d.get("id") is not None else None,
         "dataSource": DATA_SOURCE,

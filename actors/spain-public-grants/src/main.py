@@ -48,7 +48,7 @@ def _passes_filters(item: dict, inp: dict) -> bool:
     if places:
         regions = item["regions"] or []
         nationwide = any(re.match(r"^ES\s*-", r) for r in regions) or item["administration"] == "state" and not regions
-        hay = bdns.plain(" ".join(regions + [item["region"] or "", item["grantingBody"] or ""]))
+        hay = bdns.plain(" ".join(regions + [item["grantingAdministration"] or "", item["grantingBody"] or ""]))
         if not (any(p in hay for p in places) or (nationwide and inp.get("includeNationwide", True))):
             return False
     keywords = [bdns.plain(k) for k in inp.get("keywords") or [] if k.strip()]
@@ -56,9 +56,12 @@ def _passes_filters(item: dict, inp: dict) -> bool:
         hay = bdns.plain(" ".join(str(item[k] or "") for k in ("title", "titleCoOfficial", "purpose", "regulatoryBases", "grantingBody")))
         if not any(k in hay for k in keywords):
             return False
-    codes = {c.strip().upper() for c in inp.get("sectorCodes") or [] if c.strip()}
-    if codes and not codes & {c.upper() for c in item["sectorCodes"] or []}:
-        return False
+    wanted = [c.strip().upper() for c in inp.get("sectorCodes") or [] if c.strip()]
+    if wanted:
+        sections = set(item["sectorSections"] or [])
+        raw = [c.upper() for c in item["sectorCodes"] or []]
+        if not any((w in sections) if re.fullmatch(r"[A-V]", w) else any(r.startswith(w) for r in raw) for w in wanted):
+            return False
     lo = inp.get("minBudget")
     if lo and (item["budgetEur"] is None or item["budgetEur"] < float(lo)):
         return False

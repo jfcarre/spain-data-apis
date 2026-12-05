@@ -96,7 +96,7 @@ def run(inp, state=None, details=ALL):
 
 def test_parse_real_record():
     r = bdns.parse_detail(REAL)
-    assert r["bdnsCode"] == "947098" and r["administration"] == "regional" and r["region"] == "ANDALUCÍA"
+    assert r["bdnsCode"] == "947098" and r["administration"] == "regional" and r["grantingAdministration"] == "ANDALUCÍA"
     assert r["budgetEur"] == 20000 and r["applicationEndText"] == "SIN PLAZO" and r["applicationsOpen"] is False
     assert r["beneficiaryCategories"] == ["non_profit"] and r["sectorCodes"] == ["T"] and r["regions"] == ["ES61 - ANDALUCIA"]
     assert r["instruments"] == ["SUBVENCIÓN Y ENTREGA DINERARIA SIN CONTRAPRESTACIÓN"]
@@ -104,12 +104,25 @@ def test_parse_real_record():
     assert r["pdfUrl"].endswith("id=1148659&vpd=GE") and "advertencia" not in r and r["dataSource"].startswith("Origen de los datos")
 
 
+def test_cleanup_seen_in_the_first_live_run():
+    assert bdns.url("www.manresa.cat") == "https://www.manresa.cat" and bdns.url("Pendiente de publicar") is None
+    assert bdns.url("https:promocioeconomica.cat") == "https://promocioeconomica.cat"
+    assert bdns.url("https://bop.dipcas.es/x?a=1") == "https://bop.dipcas.es/x?a=1" and bdns.url("www.aytonavalmoral.es").startswith("https://")
+    assert bdns.clean("modelos de masculinidades      \nigualitarias") == "modelos de masculinidades igualitarias"
+    assert bdns.clean("Â«Torneo Nacional TyC Premium 2 AlacantÂ»") == "«Torneo Nacional TyC Premium 2 Alacant»"
+    assert [bdns.section_of(c) for c in ("84.2", "93.1", "01.6", "47", "85", "62", "R")] == ["P", "S", "A", "G", "Q", "K", "R"]
+    uni = bdns.parse_detail(variant(organo={"nivel1": "OTROS", "nivel2": "UNIVERSIDAD DE CASTILLA-LA MANCHA", "nivel3": None},
+                                    sectores=[{"descripcion": "Actividades deportivas", "codigo": "93.1"}],
+                                    urlBasesReguladoras="Pendiente de publicar"))
+    assert uni["grantingBody"] == "UNIVERSIDAD DE CASTILLA-LA MANCHA" and uni["sectorSections"] == ["S"] and uni["regulatoryBasesUrl"] is None
+
+
 def test_parse_rich_record():
     r = bdns.parse_detail(DIGITAL)
     assert r["administration"] == "state" and r["nextGenerationEU"] is True
     assert r["beneficiaryCategories"] == ["sme", "self_employed"]
     assert r["applicationStart"] == "2026-12-10" and r["applicationEnd"] == "2027-01-31"
-    assert r["documents"] == [{"name": "Extracto de la convocatoria", "published": "2026-12-04", "url": bdns.DOC_URL.format(555)}]
+    assert r["documents"] == [{"name": "Extracto de la convocatoria", "fileName": None, "published": "2026-12-04", "url": bdns.DOC_URL.format(555)}]
     assert r["officialJournalUrls"] == ["https://www.boe.es/diario_boe/txt.php?id=BOE-B-2026-1"]
     assert r["euFunds"] == ["MRR - Mecanismo de Recuperación y Resiliencia"]
 
@@ -146,6 +159,8 @@ def test_filters():
     assert [o["bdnsCode"] for o in run({**base, "locations": ["valencia"], "includeNationwide": False})[0]] == ["947000"]
     assert [o["bdnsCode"] for o in run({**base, "keywords": ["inteligencia artificial"]})[0]] == ["947120"]
     assert [o["bdnsCode"] for o in run({**base, "sectorCodes": ["j"], "minBudget": 100000})[0]] == ["947120"]
+    assert [o["bdnsCode"] for o in run({**base, "sectorCodes": ["47"]})[0]] == []  # division prefix on raw codes
+    assert [o["bdnsCode"] for o in run({**base, "sectorCodes": ["G"]})[0]] == ["947000"]
     out, calls, *_ = run({**base, "administrations": ["local"]})
     assert [o["bdnsCode"] for o in out] == ["947000"] and len(calls) == 2  # one search + one detail only
     assert [o["bdnsCode"] for o in run({**base, "nextGenerationEUOnly": True})[0]] == ["947120"]

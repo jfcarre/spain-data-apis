@@ -13,11 +13,11 @@ Every new call for public grants in Spain in one daily feed, from the National G
 | Field | Example |
 |---|---|
 | `bdnsCode`, `title`, `url`, `pdfUrl` | 947120, Ayudas para la adopción de inteligencia artificial en pymes |
-| `administration`, `region`, `grantingBody` | state, MINISTERIO PARA LA TRANSFORMACIÓN DIGITAL, RED.ES |
+| `administration`, `grantingAdministration`, `grantingBody` | state, MINISTERIO PARA LA TRANSFORMACIÓN DIGITAL, RED.ES |
 | `budgetEur`, `callType`, `instruments`, `purpose` | 1500000, Concurrencia competitiva |
 | `applicationsOpen`, `applicationStart`, `applicationEnd`, `applicationEndText` | true, 2026-12-10, 2027-01-31 |
 | `beneficiaryTypes`, `beneficiaryCategories` | PYME Y PERSONAS FÍSICAS…, ["sme", "self_employed"] |
-| `sectorCodes`, `sectors`, `regions` | ["J"], INFORMACIÓN Y COMUNICACIONES, ES - ESPAÑA |
+| `sectorCodes`, `sectorSections` (CNAE-2025), `sectors`, `regions` | ["62"], ["K"], PROGRAMACIÓN Y CONSULTORÍA INFORMÁTICA, ES - ESPAÑA |
 | `nextGenerationEU`, `euFunds`, `stateAid` | true |
 | `regulatoryBases`, `regulatoryBasesUrl`, `officialJournalUrls`, `documents` | links to the bases, the official journal and the call's documents |
 
@@ -25,7 +25,7 @@ Every new call for public grants in Spain in one daily feed, from the National G
 
 1. **Daily feed:** keep `What to return` = New since my previous run and add a [schedule](https://docs.apify.com/platform/schedules) every day. Each run returns only the calls registered since the previous one. Give each saved search its own `Memory name`.
 2. **One-off search:** choose Last N days (up to 31).
-3. **Filter** by calls anyone eligible can apply to (most calls each day are direct grants earmarked for a named organisation), who can apply, administration, region, sector (CNAE letter), keywords, budget, open calls only or NextGenerationEU funds.
+3. **Filter** by calls anyone eligible can apply to (most calls each day are direct grants earmarked for a named organisation), who can apply, administration, region, sector (CNAE-2025 section or division), keywords, budget, open calls only or NextGenerationEU funds.
 
 ## Pricing
 
