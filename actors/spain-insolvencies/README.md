@@ -1,4 +1,4 @@
-# Spain Insolvencies (Concursos de acreedores)
+# Spanish Insolvency & Bankruptcy Tracker
 
 Every Spanish company in insolvency proceedings, from the official Mercantile Registry Gazette (BORME). Declarations, liquidations, conclusions, creditors' agreements and more, with court, procedure number, order date and, when the court publishes them, the company's tax ID (CIF) and its liabilities. Ready for your risk system, CRM or AI agent.
 

@@ -30,11 +30,12 @@ RESOL_RE = re.compile(r"Resoluciones:\s*(.*?)(?=Administrador Concursal|$)", re.
 CIF_RE = re.compile(r"\b(?:C\.?\s?I\.?\s?F\.?|N\.?\s?I\.?\s?F\.?)(?:\s*n[uú]mero|\s*n\.?\s?º)?[:\s]*([ABCDEFGHJNPQRSUVW])[-\s]?(\d{7})[-\s]?([0-9A-J])\b", re.I)
 MONEY = r"(\d{1,3}(?:\.\d{3})*,\d{2})"
 LIABILITIES_RE = re.compile(r"pasivo[^.;]{0,120}?" + MONEY + r"\s*(?:euros|eur|€)", re.I)
-PLAZA_RE = re.compile(r"\bPLAZA\s+N\s*[º°.]*\s*\.?\s*\d+\.?", re.I)
+PLAZA_RE = re.compile(r"\bPLAZA\b[\s.]*(?:N\s*[º°o]?\.?\s*)?\d+\.?", re.I)
 SEAT_RE = re.compile(r"\bCON SEDE EN\s+(.+)$", re.I)
 CITY_RES = [
     re.compile(r"(?:NUMERO|NUM\.?|N\s*[º°])\s*\.?\s*\d+\s+DE\s+(.+)$", re.I),
     re.compile(r"(?:INSTANCIA|MERCANTIL|INSTRUCCION)\s+DE\s+(.+)$", re.I),
+    re.compile(r"^(.+?)\s+(?:MERCANTIL|PRIMERA INSTANCIA|INSTRUCCION)\b", re.I),  # "BADAJOZ MERCANTIL"
 ]
 PARTICLES = {"de", "del", "la", "las", "el", "los", "y", "i", "en"}
 
@@ -42,14 +43,14 @@ PARTICLES = {"de", "del", "la", "las", "el", "los", "y", "i", "en"}
 EVENT_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("declaration", ("declaracion de concurso", "declaracion del concurso")),
     ("filing", ("solicitud de declaracion",)),
-    ("liquidation_opened", ("fase de liquidacion", "apertura de la liquidacion", "especial de liquidacion")),
     ("conclusion", ("conclusion del concurso", "conclusion")),
+    ("liquidation_opened", ("fase de liquidacion", "apertura de la liquidacion", "especial de liquidacion")),
     ("creditors_agreement", ("aprobacion del convenio", "aprobacion de convenio")),
     ("agreement_fulfilled", ("cumplimiento de convenio", "cumplimiento del convenio")),
     ("administrator_appointed", ("nombramiento de administrador",)),
     ("administrator_removed", ("revocacion de administrador", "cese de administrador")),
-    ("debtor_powers", ("intervencion o suspension", "facultades de administracion")),
     ("debtor_powers_restored", ("cese de las limitaciones",)),
+    ("debtor_powers", ("intervencion o suspension", "facultades de administracion")),
     ("classification", ("calificacion",)),
     ("reopened", ("reapertura",)),
     ("registry_closure", ("cierre provisional",)),
@@ -191,6 +192,9 @@ def parse_insolvencies(paragraphs: list[str], doc_id: str, province: str, pub_da
         sheet = borme.SHEET_RE.search(reg.group(1)) if reg else None
         for n, (orig, folded) in enumerate(blocks_in(body)):
             facts = parse_block(orig, folded)
+            rd = facts["resolutionDate"]
+            if rd and not ("1980-01-01" <= rd <= pub_date.isoformat()):
+                facts["resolutionDate"] = None  # typo in the source, e.g. "03/10/7202"
             rows.append({
                 "id": f"{doc_id}#{head.group(1)}#c{n}",
                 "companyName": name,

@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "spain-insolvencies",
-  "title": "Spain Insolvencies (Concursos de acreedores)",
-  "description": "Spanish companies in insolvency proceedings, every day from the BORME: declarations, liquidations, conclusions and more, with court, procedure number, date, CIF and liabilities when published. Companies only, no personal data.",
+  "title": "Spanish Insolvency & Bankruptcy Tracker",
+  "description": "Spanish companies in insolvency (concurso de acreedores) from the official BORME: declarations, liquidations, conclusions and creditor agreements, with court, procedure number and order date. Filter by province, court or event type. Companies only, no personal data.",
   "version": "1.1",
   "buildTag": "latest",
   "input": "./input_schema.json",

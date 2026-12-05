@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "borme-company-events-spain",
-  "title": "BORME Company Events Spain (Actos societarios)",
-  "description": "Daily corporate events of Spanish companies from the BORME: capital increases and reductions, registered office changes, name changes, mergers, demergers, dissolutions and more. Filter by event type, province or keyword. No personal data.",
+  "title": "Spanish Company Changes Tracker (BORME)",
+  "description": "Daily feed of changes at Spanish companies from the official BORME: capital increases and reductions, new address, name changes, mergers, demergers, dissolutions and closures. Filter by province, event type or keyword. Companies only, no personal data.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",

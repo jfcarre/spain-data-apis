@@ -1,4 +1,4 @@
-# BORME Company Events Spain (Actos societarios)
+# Spanish Company Changes Tracker (BORME)
 
 Follow what Spanish companies do, the same day it is published in the official Mercantile Registry Gazette (BORME): capital increases and reductions, moves of registered office, name changes, mergers, demergers, dissolutions and more. One row per event, ready for your CRM, spreadsheet or AI agent.
 

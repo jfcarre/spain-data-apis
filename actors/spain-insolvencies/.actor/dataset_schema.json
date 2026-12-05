@@ -7,7 +7,6 @@
       "transformation": {
         "fields": [
           "companyName",
-          "cif",
           "eventType",
           "resolution",
           "insolvencyType",
@@ -26,10 +25,6 @@
         "properties": {
           "companyName": {
             "label": "Company",
-            "format": "text"
-          },
-          "cif": {
-            "label": "CIF",
             "format": "text"
           },
           "eventType": {
