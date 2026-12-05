@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Spain public grants",
+  "description": "Calls for grants registered in the BDNS that match the filters.",
+  "properties": {
+    "grants": {
+      "type": "string",
+      "title": "Calls for grants",
+      "description": "Table: call, granting body, budget, deadline, who can apply, sectors and official link.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "allFields": {
+      "type": "string",
+      "title": "All fields (JSON)",
+      "description": "Every field, including documents and official journal links.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "spain-public-grants",
+  "title": "Spanish Grants & Subsidies Tracker (BDNS)",
+  "description": "Every new call for public grants in Spain, from the national grants database (BDNS): State, regional and local. Budget, who can apply, application dates, sectors, regions, NextGenerationEU funds and official documents. Filter by region, sector or keyword.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "output": "./output_schema.json",
+  "dockerfile": "../Dockerfile"
+}

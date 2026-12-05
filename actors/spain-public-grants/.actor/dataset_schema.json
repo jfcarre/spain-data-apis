@@ -1,0 +1,73 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Calls for grants",
+      "transformation": {
+        "fields": [
+          "title",
+          "grantingBody",
+          "region",
+          "budgetEur",
+          "applicationsOpen",
+          "applicationEnd",
+          "applicationEndText",
+          "beneficiaryCategories",
+          "sectors",
+          "registeredOn",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "title": {
+            "label": "Call",
+            "format": "text"
+          },
+          "grantingBody": {
+            "label": "Granting body",
+            "format": "text"
+          },
+          "region": {
+            "label": "Region / ministry",
+            "format": "text"
+          },
+          "budgetEur": {
+            "label": "Budget (EUR)",
+            "format": "number"
+          },
+          "applicationsOpen": {
+            "label": "Open now",
+            "format": "boolean"
+          },
+          "applicationEnd": {
+            "label": "Deadline",
+            "format": "date"
+          },
+          "applicationEndText": {
+            "label": "Deadline (text)",
+            "format": "text"
+          },
+          "beneficiaryCategories": {
+            "label": "Who can apply",
+            "format": "array"
+          },
+          "sectors": {
+            "label": "Sectors",
+            "format": "array"
+          },
+          "registeredOn": {
+            "label": "Registered",
+            "format": "date"
+          },
+          "url": {
+            "label": "Official page",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}

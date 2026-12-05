@@ -1,0 +1,148 @@
+{
+  "title": "Spain public grants",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "What to return",
+      "type": "string",
+      "description": "'New since my previous run' remembers where each run stopped, so a daily schedule receives every call once, with no gaps and no repeats. 'Last N days' returns the calls registered in the last days every time.",
+      "editor": "select",
+      "enum": [
+        "new",
+        "days"
+      ],
+      "enumTitles": [
+        "New since my previous run (for schedules)",
+        "Last N days"
+      ],
+      "default": "new"
+    },
+    "lastDays": {
+      "title": "Days",
+      "type": "integer",
+      "description": "For 'Last N days', and for the very first run of 'New since my previous run'. Up to 31.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 31,
+      "default": 1,
+      "prefill": 1
+    },
+    "stateKey": {
+      "title": "Memory name",
+      "type": "string",
+      "description": "Used by 'New since my previous run'. Give each saved search or schedule its own name so they do not share their memory.",
+      "editor": "textfield",
+      "default": "default"
+    },
+    "onlyOpen": {
+      "title": "Only calls open for applications",
+      "type": "boolean",
+      "description": "Keep only calls whose application period is open right now.",
+      "default": false
+    },
+    "beneficiaryCategories": {
+      "title": "Who can apply",
+      "type": "array",
+      "description": "Leave empty for everyone.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "sme",
+          "large_company",
+          "self_employed",
+          "company",
+          "non_profit",
+          "individual",
+          "other"
+        ],
+        "enumTitles": [
+          "SMEs",
+          "Large companies",
+          "Self-employed (autónomos)",
+          "Companies (other legal entities with economic activity)",
+          "Non-profits and public bodies",
+          "Individuals",
+          "Other"
+        ]
+      }
+    },
+    "administrations": {
+      "title": "Granting administration",
+      "type": "array",
+      "description": "Leave empty for all.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "state",
+          "regional",
+          "local",
+          "other"
+        ],
+        "enumTitles": [
+          "State",
+          "Regional (comunidades autónomas)",
+          "Local (ayuntamientos, diputaciones)",
+          "Other"
+        ]
+      }
+    },
+    "locations": {
+      "title": "Regions or provinces",
+      "type": "array",
+      "description": "e.g. Andalucía, Madrid, Valencia. Matches the call's regions, its granting region and body.",
+      "editor": "stringList"
+    },
+    "includeNationwide": {
+      "title": "Include nationwide calls",
+      "type": "boolean",
+      "description": "When filtering by region, also keep calls open to all of Spain.",
+      "default": true
+    },
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "description": "Keep calls whose title, purpose, regulatory bases or granting body contain any of these words, e.g. digitalización, inteligencia artificial, contratación.",
+      "editor": "stringList"
+    },
+    "sectorCodes": {
+      "title": "Sectors (CNAE letters)",
+      "type": "array",
+      "description": "e.g. J (information and communications), C (manufacturing), G (trade), A (agriculture). Calls with no sector are left out when this is set.",
+      "editor": "stringList"
+    },
+    "minBudget": {
+      "title": "Minimum total budget (EUR)",
+      "type": "integer",
+      "description": "Skip calls with a smaller total budget. Empty = no minimum.",
+      "editor": "number",
+      "minimum": 0
+    },
+    "nextGenerationEUOnly": {
+      "title": "Only NextGenerationEU (MRR) funds",
+      "type": "boolean",
+      "description": "Keep only calls financed by the Recovery and Resilience Facility.",
+      "default": false
+    },
+    "maxPages": {
+      "title": "Maximum search pages",
+      "type": "integer",
+      "description": "50 calls per page. Raise it only if the log says the limit was reached.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 100
+    },
+    "maxItems": {
+      "title": "Maximum results",
+      "type": "integer",
+      "description": "Stop after this many calls. In 'New since my previous run' the next run continues from there. 0 = no limit.",
+      "editor": "number",
+      "minimum": 0,
+      "default": 0,
+      "prefill": 100
+    }
+  }
+}
