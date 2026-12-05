@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Spain public tenders",
+  "description": "Latest version of every tender updated in the period that matches the filters.",
+  "properties": {
+    "tenders": {
+      "type": "string",
+      "title": "Tenders",
+      "description": "Table: tender, authority, status, type, budget, deadline, province, CPV, winner and official link.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "allFields": {
+      "type": "string",
+      "title": "All fields (JSON)",
+      "description": "Every field, including each lot's award.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "title": "Spain public tenders",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "lastDays": {
+      "title": "Days to read",
+      "type": "integer",
+      "description": "Complete days before today (Madrid time). 1 = yesterday. Schedule it every day with 1 to get each day's tenders once, with no gaps and no repeats.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 7,
+      "default": 1,
+      "prefill": 1
+    },
+    "includeToday": {
+      "title": "Include today so far",
+      "type": "boolean",
+      "description": "Also read today's updates published so far. Leave off for daily schedules, or you will receive today's tenders again tomorrow.",
+      "default": false
+    },
+    "statuses": {
+      "title": "Tender status",
+      "type": "array",
+      "description": "Open for bids = you can still submit an offer. Leave empty for every status.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "PRE",
+          "PUB",
+          "EV",
+          "ADJ",
+          "RES",
+          "ANUL",
+          "DES"
+        ],
+        "enumTitles": [
+          "Prior notice",
+          "Open for bids",
+          "Under evaluation",
+          "Awarded",
+          "Resolved (contract signed)",
+          "Cancelled",
+          "Void (no valid bids)"
+        ]
+      },
+      "prefill": [
+        "PUB"
+      ],
+      "default": [
+        "PUB"
+      ]
+    },
+    "skipExpired": {
+      "title": "Skip open tenders whose deadline has passed",
+      "type": "boolean",
+      "description": "Some tenders stay 'open' after the submission deadline. On by default.",
+      "default": true
+    },
+    "cpvPrefixes": {
+      "title": "CPV codes",
+      "type": "array",
+      "description": "Keep tenders with a CPV code starting with any of these, e.g. 72 (IT services), 45 (construction), 79 (business services), 90910000 (cleaning).",
+      "editor": "stringList"
+    },
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "description": "Keep tenders whose title or contracting authority contains any of these words.",
+      "editor": "stringList"
+    },
+    "locations": {
+      "title": "Provinces or regions",
+      "type": "array",
+      "description": "Place of performance or authority city, e.g. Madrid, Andalucía, Valencia. Leave empty for all of Spain.",
+      "editor": "stringList"
+    },
+    "contractTypes": {
+      "title": "Contract types",
+      "type": "array",
+      "description": "Leave empty for every type.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Supplies",
+          "Services",
+          "Works",
+          "Services concession",
+          "Works concession",
+          "Public services management",
+          "Public works concession",
+          "Public-private partnership",
+          "Special administrative",
+          "Private",
+          "Patrimonial",
+          "Other"
+        ]
+      }
+    },
+    "minBudget": {
+      "title": "Minimum budget (EUR, without VAT)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0
+    },
+    "maxBudget": {
+      "title": "Maximum budget (EUR, without VAT)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0
+    },
+    "sources": {
+      "title": "Sources",
+      "type": "array",
+      "description": "National = authorities with their profile on the PLACSP (State, many councils). Regional = tenders aggregated from the regional platforms (Madrid, Catalonia, Andalusia, Basque Country, Navarre, Galicia...).",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "national",
+          "regional"
+        ],
+        "enumTitles": [
+          "National platform (PLACSP)",
+          "Regional platforms"
+        ]
+      },
+      "default": [
+        "national",
+        "regional"
+      ]
+    },
+    "maxPages": {
+      "title": "Maximum feed pages per source",
+      "type": "integer",
+      "description": "Each page holds 500 updates. Raise it only if the log says the limit was reached.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 40
+    },
+    "maxItems": {
+      "title": "Maximum results",
+      "type": "integer",
+      "description": "Stop after this many tenders. 0 = no limit.",
+      "editor": "number",
+      "minimum": 0,
+      "default": 0,
+      "prefill": 100
+    }
+  }
+}

@@ -10,5 +10,6 @@ git@github.com:jfcarre/spain-data-apis.git#main:actors/<folder>
 |---|---|
 | `actors/borme-company-events` | Spanish Company Changes Tracker (BORME) |
 | `actors/spain-insolvencies` | Spanish Insolvency & Bankruptcy Tracker |
+| `actors/spain-public-tenders` | Spanish Public Tenders Tracker (PLACSP) |
 
 The BORME New Companies Actor lives in its own repository, `borme-new-companies-spain`.

@@ -1,0 +1,73 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Tenders",
+      "transformation": {
+        "fields": [
+          "title",
+          "contractingAuthority",
+          "statusLabel",
+          "contractType",
+          "budgetWithoutTaxEur",
+          "submissionDeadline",
+          "province",
+          "cpvCodes",
+          "winners",
+          "awardedAmountWithoutTaxEur",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "title": {
+            "label": "Tender",
+            "format": "text"
+          },
+          "contractingAuthority": {
+            "label": "Authority",
+            "format": "text"
+          },
+          "statusLabel": {
+            "label": "Status",
+            "format": "text"
+          },
+          "contractType": {
+            "label": "Type",
+            "format": "text"
+          },
+          "budgetWithoutTaxEur": {
+            "label": "Budget (EUR, no VAT)",
+            "format": "number"
+          },
+          "submissionDeadline": {
+            "label": "Deadline",
+            "format": "text"
+          },
+          "province": {
+            "label": "Province",
+            "format": "text"
+          },
+          "cpvCodes": {
+            "label": "CPV",
+            "format": "array"
+          },
+          "winners": {
+            "label": "Winner",
+            "format": "array"
+          },
+          "awardedAmountWithoutTaxEur": {
+            "label": "Awarded (EUR, no VAT)",
+            "format": "number"
+          },
+          "url": {
+            "label": "Official page",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}
